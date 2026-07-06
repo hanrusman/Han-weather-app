@@ -27,7 +27,40 @@ export function LocationPicker({
   const [searching, setSearching] = useState(false);
   const [gpsLoading, setGpsLoading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+
+  // Keep the dropdown fully inside the viewport, clamping both the left and
+  // right edges. The trigger sits at the far left of the header, so anchoring
+  // the dropdown to either edge of a narrow trigger can push it off-screen.
+  const positionDropdown = useCallback(() => {
+    const el = panelRef.current;
+    if (!el) return;
+    // Reset any previous correction so we measure the natural position.
+    el.style.transform = '';
+    const rect = el.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const margin = 8;
+    const minLeft = margin;
+    const maxLeft = vw - margin - rect.width;
+    const desiredLeft = Math.max(minLeft, Math.min(rect.left, maxLeft));
+    const shift = desiredLeft - rect.left;
+    el.style.transform = shift !== 0 ? `translateX(${shift}px)` : '';
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    // Position on open, then re-clamp on resize / scroll / orientation change.
+    requestAnimationFrame(positionDropdown);
+    window.addEventListener('resize', positionDropdown);
+    window.addEventListener('scroll', positionDropdown, true);
+    window.addEventListener('orientationchange', positionDropdown);
+    return () => {
+      window.removeEventListener('resize', positionDropdown);
+      window.removeEventListener('scroll', positionDropdown, true);
+      window.removeEventListener('orientationchange', positionDropdown);
+    };
+  }, [open, positionDropdown]);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -149,16 +182,7 @@ export function LocationPicker({
             zIndex: 50,
             overflow: 'hidden',
           }}
-          ref={(el) => {
-            if (el) {
-              // Ensure dropdown doesn't go off-screen right
-              const rect = el.getBoundingClientRect();
-              if (rect.right > window.innerWidth - 8) {
-                el.style.left = 'auto';
-                el.style.right = '0';
-              }
-            }
-          }}
+          ref={panelRef}
         >
           {/* Search input */}
           <div style={{ padding: 'var(--space-md)', borderBottom: '1px solid var(--color-border)' }}>
