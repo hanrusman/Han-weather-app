@@ -29,7 +29,7 @@
     "jsdom": "^27.0.1",
     "postcss": "^8.4.47",
     "tailwindcss": "^3.4.0",
-    "typescript": "^5.6.0",
+    "typescript": "^7.0.2",
     "vite": "^5.4.0",
     "vite-plugin-compression2": "^2.5.3",
     "vitest": "^3.2.4"
