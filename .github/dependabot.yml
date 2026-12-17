@@ -1,0 +1,77 @@
+# Wekelijkse versie-updates. Wat daarvan vanzelf mergt staat in
+# .github/workflows/dependabot-automerge.yml; uitleg in de README.
+#
+# `cooldown` en `ignore` met `update-types` gelden alleen voor versie-updates.
+# Beveiligingsupdates komen dus meteen, ook voor wat hier op handmatig staat.
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /backend
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    # Een kapotte of kwaadaardige release is meestal binnen een paar dagen
+    # ingetrokken; zo lang wachten we.
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
+    groups:
+      backend-klein:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
+    groups:
+      frontend-klein:
+        update-types: [minor, patch]
+
+  # Root: alleen Playwright voor de e2e-tests. De CI draait die niet, dus
+  # niets hiervan mergt automatisch.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    cooldown:
+      default-days: 5
+      semver-major-days: 14
+    groups:
+      root-klein:
+        update-types: [minor, patch]
+
+  # Het Dockerfile: nieuwe Node-basisimages blijven handwerk.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    cooldown:
+      default-days: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    cooldown:
+      default-days: 5
+    groups:
+      actions-klein:
+        update-types: [minor, patch]
